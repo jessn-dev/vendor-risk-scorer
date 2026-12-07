@@ -9,8 +9,20 @@
 [![Static Risk Report](https://img.shields.io/badge/Executive%20Report-HTML%20Dashboard-0EA5E9)](https://jessn-dev.github.io/vendor-risk-scorer/report.html)
 
 > **Live Demo:** Launch the interactive Streamlit dashboard directly in your browser at **[jessn-dev.github.io/vendor-risk-scorer](https://jessn-dev.github.io/vendor-risk-scorer/)** (powered by serverless Stlite / WebAssembly with weekly & on-push live threat snapshots), or view the instant static executive summary at **[jessn-dev.github.io/vendor-risk-scorer/report.html](https://jessn-dev.github.io/vendor-risk-scorer/report.html)**.
->
-> <!-- Replace with a screenshot or GIF after first deployment: ![Dashboard Preview](docs/dashboard-preview.png) -->
+
+![Automated Third-Party Vendor Risk Scorer — Live Interactive Demo](docs/dashboard_demo.gif)
+
+<details>
+<summary><strong>📸 View Static Dashboard Screenshots (KPI Scorecard · Vendor Drill-Down · Jira Export)</strong></summary>
+
+| Executive KPIs & Color-Coded Scorecard | Vendor Risk Drill-Down |
+| :---: | :---: |
+| ![Executive KPIs & Scorecard](docs/vendor_risk_kpis.png) | ![Vendor Risk Drill-Down](docs/vendor_risk_drilldown.png) |
+
+**Automated Remediation Ticket & Mock Jira Cloud JSON Export**
+![Mock Jira JSON Export](docs/vendor_risk_jira_export.png)
+
+</details>
 
 ---
 
