@@ -1,0 +1,207 @@
+{
+  "cisa_kev": [
+    {
+      "cveID": "CVE-2023-34362",
+      "vendorProject": "Progress",
+      "product": "MOVEit Transfer",
+      "dateAdded": "2023-06-02",
+      "shortDescription": "Progress MOVEit Transfer SQL injection vulnerability allowing unauthorized access."
+    },
+    {
+      "cveID": "CVE-2023-20198",
+      "vendorProject": "Cisco",
+      "product": "Cisco IOS XE",
+      "dateAdded": "2023-10-16",
+      "shortDescription": "Cisco IOS XE Web UI privilege escalation vulnerability exploited in the wild."
+    },
+    {
+      "cveID": "CVE-2023-22515",
+      "vendorProject": "Atlassian",
+      "product": "Atlassian Confluence Data Center and Server",
+      "dateAdded": "2023-10-05",
+      "shortDescription": "Broken access control vulnerability in Atlassian Confluence allowing admin account creation."
+    },
+    {
+      "cveID": "CVE-2023-29300",
+      "vendorProject": "Adobe",
+      "product": "Adobe ColdFusion",
+      "dateAdded": "2023-07-17",
+      "shortDescription": "Deserialization of untrusted data vulnerability in Adobe ColdFusion."
+    }
+  ],
+  "nvd_cves": {
+    "Okta": [
+      {
+        "cve_id": "CVE-2024-0981",
+        "severity": "HIGH",
+        "cvss_score": 7.5,
+        "published": "2024-02-15",
+        "description": "Session handling flaw under specific federated authentication configurations."
+      }
+    ],
+    "Cisco ASA": [
+      {
+        "cve_id": "CVE-2024-20353",
+        "severity": "HIGH",
+        "cvss_score": 8.6,
+        "published": "2024-04-24",
+        "description": "Denial of service vulnerability in Cisco ASA management web server."
+      }
+    ],
+    "Cisco IOS XE": [
+      {
+        "cve_id": "CVE-2023-20198",
+        "severity": "CRITICAL",
+        "cvss_score": 10.0,
+        "published": "2023-10-16",
+        "description": "Cisco IOS XE Web UI privilege escalation vulnerability."
+      }
+    ],
+    "MOVEit": [
+      {
+        "cve_id": "CVE-2023-34362",
+        "severity": "CRITICAL",
+        "cvss_score": 9.8,
+        "published": "2023-06-02",
+        "description": "MOVEit Transfer SQL injection vulnerability."
+      },
+      {
+        "cve_id": "CVE-2024-5806",
+        "severity": "CRITICAL",
+        "cvss_score": 9.1,
+        "published": "2024-06-25",
+        "description": "Authentication bypass vulnerability in MOVEit Transfer SFTP module."
+      }
+    ],
+    "Adobe ColdFusion": [
+      {
+        "cve_id": "CVE-2023-29300",
+        "severity": "CRITICAL",
+        "cvss_score": 9.8,
+        "published": "2023-07-17",
+        "description": "Deserialization vulnerability in Adobe ColdFusion."
+      }
+    ],
+    "Atlassian Confluence": [
+      {
+        "cve_id": "CVE-2023-22515",
+        "severity": "CRITICAL",
+        "cvss_score": 9.8,
+        "published": "2023-10-05",
+        "description": "Broken access control in Confluence Data Center and Server."
+      }
+    ]
+  },
+  "breaches": {
+    "okta.com": [
+      {
+        "name": "OktaSupportCase2023",
+        "domain": "okta.com",
+        "breach_date": "2023-10-20",
+        "pwn_count": 134,
+        "data_classes": ["HAR files", "Session tokens", "Support attachments"],
+        "is_verified": true
+      }
+    ],
+    "adobe.com": [
+      {
+        "name": "Adobe",
+        "domain": "adobe.com",
+        "breach_date": "2013-10-04",
+        "pwn_count": 152445165,
+        "data_classes": ["Email addresses", "Encrypted passwords", "Password hints", "Usernames"],
+        "is_verified": true
+      }
+    ],
+    "progress.com": [
+      {
+        "name": "MOVEitEcosystem2023",
+        "domain": "progress.com",
+        "breach_date": "2023-05-31",
+        "pwn_count": 62000000,
+        "data_classes": ["PII", "Employee records", "Financial data"],
+        "is_verified": true
+      }
+    ]
+  },
+  "attack_surface": {
+    "cloudflare.com": {
+      "tls_valid": true,
+      "tls_version": "TLSv1.3",
+      "tls_expires_at": "2027-06-15",
+      "tls_days_remaining": 190,
+      "spf_present": true,
+      "spf_record": "v=spf1 include:_spf.mx.cloudflare.net -all",
+      "dmarc_present": true,
+      "dmarc_policy": "reject",
+      "dmarc_record": "v=DMARC1; p=reject;"
+    },
+    "okta.com": {
+      "tls_valid": true,
+      "tls_version": "TLSv1.3",
+      "tls_expires_at": "2027-04-19",
+      "tls_days_remaining": 133,
+      "spf_present": true,
+      "spf_record": "v=spf1 include:_spf.okta.com -all",
+      "dmarc_present": true,
+      "dmarc_policy": "reject",
+      "dmarc_record": "v=DMARC1; p=reject;"
+    },
+    "cisco.com": {
+      "tls_valid": true,
+      "tls_version": "TLSv1.3",
+      "tls_expires_at": "2026-12-20",
+      "tls_days_remaining": 14,
+      "spf_present": true,
+      "spf_record": "v=spf1 include:_spf.cisco.com ~all",
+      "dmarc_present": true,
+      "dmarc_policy": "quarantine",
+      "dmarc_record": "v=DMARC1; p=quarantine;"
+    },
+    "progress.com": {
+      "tls_valid": false,
+      "tls_version": null,
+      "tls_expires_at": "2026-11-01",
+      "tls_days_remaining": -35,
+      "tls_error": "Certificate expired on 2026-11-01",
+      "spf_present": true,
+      "spf_record": "v=spf1 include:spf.protection.outlook.com ~all",
+      "dmarc_present": false,
+      "dmarc_policy": null,
+      "dmarc_record": null
+    },
+    "adobe.com": {
+      "tls_valid": true,
+      "tls_version": "TLSv1.3",
+      "tls_expires_at": "2027-08-01",
+      "tls_days_remaining": 237,
+      "spf_present": true,
+      "spf_record": "v=spf1 include:spf.adobe.com -all",
+      "dmarc_present": true,
+      "dmarc_policy": "reject",
+      "dmarc_record": "v=DMARC1; p=reject;"
+    },
+    "atlassian.com": {
+      "tls_valid": true,
+      "tls_version": "TLSv1.3",
+      "tls_expires_at": "2027-05-10",
+      "tls_days_remaining": 154,
+      "spf_present": true,
+      "spf_record": "v=spf1 include:_spf.atlassian.com -all",
+      "dmarc_present": true,
+      "dmarc_policy": "reject",
+      "dmarc_record": "v=DMARC1; p=reject;"
+    },
+    "github.com": {
+      "tls_valid": true,
+      "tls_version": "TLSv1.3",
+      "tls_expires_at": "2027-07-01",
+      "tls_days_remaining": 206,
+      "spf_present": true,
+      "spf_record": "v=spf1 include:_spf.github.com -all",
+      "dmarc_present": true,
+      "dmarc_policy": "reject",
+      "dmarc_record": "v=DMARC1; p=reject;"
+    }
+  }
+}

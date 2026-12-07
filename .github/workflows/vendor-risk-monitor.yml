@@ -1,0 +1,125 @@
+name: Continuous Vendor Risk Monitoring & Streamlit GitHub Pages
+
+on:
+  schedule:
+    # Run weekly every Monday at 06:00 UTC to refresh live threat/breach/attack-surface data
+    - cron: "0 6 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "index.html"
+      - "data/vendors.json"
+      - "data/vendors.csv"
+      - "config/scoring_weights.json"
+      - "src/**"
+      - "vendor_risk_scorer.py"
+      - ".github/workflows/vendor-risk-monitor.yml"
+  workflow_dispatch:
+    inputs:
+      offline:
+        description: "Run with deterministic offline mock feeds instead of live APIs"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "vendor-risk-pages"
+  cancel-in-progress: true
+
+jobs:
+  score-and-build-pages:
+    name: Score Vendors & Build Streamlit GitHub Pages Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run Automated Vendor Risk Scorer & Export Live Feed Snapshot
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          HIBP_API_KEY: ${{ secrets.HIBP_API_KEY }}
+        run: |
+          if [ "${{ inputs.offline }}" = "true" ]; then
+            python3 vendor_risk_scorer.py \
+              --input data/vendors.json \
+              --offline \
+              --output-dir output \
+              --export-feeds-snapshot output/live_threat_feeds.json
+          else
+            python3 vendor_risk_scorer.py \
+              --input data/vendors.json \
+              --fallback-offline \
+              --output-dir output \
+              --export-feeds-snapshot output/live_threat_feeds.json
+          fi
+
+      - name: Publish Markdown scorecard to Job Summary
+        run: |
+          cat output/risk_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload risk reports and mock Jira/GitHub tickets as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-risk-report-and-tickets
+          path: output/
+          retention-days: 30
+
+      - name: Stage Stlite (Streamlit-in-Browser) + Static Report site for GitHub Pages
+        run: |
+          rm -rf site
+          mkdir -p site/src site/config site/data
+
+          # 1. Interactive Streamlit app hosted via Stlite (WebAssembly) at /
+          cp index.html site/index.html
+          cp app.py site/app.py
+          cp src/*.py site/src/
+          cp config/scoring_weights.json site/config/scoring_weights.json
+          cp data/vendors.json site/data/vendors.json
+          cp data/vendors.csv site/data/vendors.csv
+          cp data/mock_threat_feeds.json site/data/mock_threat_feeds.json
+          cp output/live_threat_feeds.json site/data/live_threat_feeds.json
+
+          # 2. Instant-load static executive report & remediation tickets at /report.html
+          cp output/risk_report.html site/report.html
+          cp output/risk_report.md site/risk_report.md
+          cp output/risk_report.json site/risk_report.json
+          if [ -d output/tickets ]; then
+            cp -r output/tickets site/tickets
+          fi
+
+          # Prevent Jekyll from stripping underscore files (e.g., __init__.py)
+          touch site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy-pages:
+    name: Deploy Streamlit App & Report to GitHub Pages
+    needs: score-and-build-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

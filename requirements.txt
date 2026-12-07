@@ -1,0 +1,5 @@
+# Dashboard dependencies (used by app.py / Streamlit Community Cloud).
+# Note: The core CLI (vendor_risk_scorer.py) and GitHub Actions workflow use
+# Python 3.10+ standard library only and require zero third-party installs.
+streamlit>=1.38.0
+pandas>=2.2.0

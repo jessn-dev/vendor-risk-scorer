@@ -1,0 +1,62 @@
+{
+  "default_threshold": 65.0,
+  "component_weights": {
+    "questionnaire": 0.40,
+    "data_sensitivity": 0.30,
+    "threat_intel": 0.30
+  },
+  "data_sensitivity_scores": {
+    "low": 100.0,
+    "medium": 70.0,
+    "high": 40.0
+  },
+  "questionnaire_domain_weights": {
+    "compliance_and_governance": 0.25,
+    "identity_and_access": 0.25,
+    "data_protection": 0.25,
+    "incident_response_and_resilience": 0.25
+  },
+  "threat_penalties": {
+    "cisa_kev_per_hit": 20.0,
+    "cisa_kev_max_penalty": 50.0,
+    "nvd_critical_cve_per_hit": 8.0,
+    "nvd_high_cve_per_hit": 4.0,
+    "nvd_cve_max_penalty": 25.0,
+    "breach_per_incident": 15.0,
+    "breach_recent_bonus_penalty": 10.0,
+    "breach_recent_days": 730,
+    "breach_max_penalty": 35.0,
+    "tls_invalid_or_expired_penalty": 20.0,
+    "tls_expiring_soon_penalty": 8.0,
+    "tls_expiring_soon_days": 30,
+    "missing_dmarc_penalty": 10.0,
+    "missing_spf_penalty": 8.0,
+    "attack_surface_max_penalty": 30.0
+  },
+  "risk_tiers": [
+    {
+      "name": "LOW",
+      "min_score": 80.0,
+      "ticket_priority": "Low",
+      "sla_days": 90
+    },
+    {
+      "name": "MEDIUM",
+      "min_score": 65.0,
+      "ticket_priority": "Medium",
+      "sla_days": 60
+    },
+    {
+      "name": "HIGH",
+      "min_score": 45.0,
+      "ticket_priority": "High",
+      "sla_days": 30
+    },
+    {
+      "name": "CRITICAL",
+      "min_score": 0.0,
+      "ticket_priority": "Critical",
+      "sla_days": 7
+    }
+  ]
+}
