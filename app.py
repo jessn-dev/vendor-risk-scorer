@@ -10,9 +10,11 @@ Deploy free on Streamlit Community Cloud:
 from __future__ import annotations
 
 import copy
+import html
 import json
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -143,6 +145,67 @@ def _build_failure_summary(assessment: RiskAssessment) -> str:
 
 def _style_risk_cell(val: str) -> str:
     return RISK_BADGE_COLORS.get(str(val).upper(), "")
+
+
+def _show_loading_overlay(placeholder: Any, title: str, subtitle: str) -> None:
+    """Render a full-viewport translucent loading screen while vendor parameters are processed."""
+    placeholder.markdown(
+        f"""
+        <style>
+        @keyframes tprm-spin {{
+          0% {{ transform: rotate(0deg); }}
+          100% {{ transform: rotate(360deg); }}
+        }}
+        .tprm-loading-backdrop {{
+          position: fixed;
+          inset: 0;
+          z-index: 999999;
+          background: rgba(15, 23, 42, 0.72);
+          backdrop-filter: blur(4px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }}
+        .tprm-loading-card {{
+          background: #1e293b;
+          border: 1px solid #38bdf8;
+          border-radius: 14px;
+          padding: 1.75rem 2.25rem;
+          text-align: center;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+          max-width: 440px;
+        }}
+        .tprm-spinner {{
+          width: 44px;
+          height: 44px;
+          border: 4px solid rgba(56, 189, 248, 0.25);
+          border-top-color: #38bdf8;
+          border-radius: 50%;
+          animation: tprm-spin 0.8s linear infinite;
+          margin: 0 auto 1rem auto;
+        }}
+        .tprm-loading-title {{
+          color: #f8fafc;
+          font-size: 1.05rem;
+          font-weight: 700;
+          margin-bottom: 0.35rem;
+        }}
+        .tprm-loading-sub {{
+          color: #94a3b8;
+          font-size: 0.88rem;
+        }}
+        </style>
+        <div class="tprm-loading-backdrop">
+          <div class="tprm-loading-card">
+            <div class="tprm-spinner"></div>
+            <div class="tprm-loading-title">{html.escape(title)}</div>
+            <div class="tprm-loading-sub">{html.escape(subtitle)}</div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    time.sleep(0.05)
 
 
 def main() -> None:
@@ -278,19 +341,50 @@ def main() -> None:
     }
 
     vendors_sig = tuple((v.vendor_id, v.domain, tuple(v.product_keywords)) for v in vendors)
-    threat_reports = collect_threat_intel_cached(
-        vendors_sig,
-        offline=offline_mode,
-        fallback_offline=fallback_offline,
-        check_attack_surface=check_surface,
-        feeds_file=feeds_file,
-    )
 
-    scorer = VendorRiskScorer(tuned_config, threshold_override=threshold)
-    assessments: list[RiskAssessment] = [
-        scorer.assess(v, threat_reports[v.vendor_id]) for v in vendors
-    ]
-    assessments.sort(key=lambda a: a.composite_score)
+    loading_overlay = st.empty()
+    _show_loading_overlay(
+        loading_overlay,
+        "Processing Submitted Parameters…",
+        f"Evaluating {len(vendors)} vendor(s) with updated risk weights and threshold ({threshold:.0f}).",
+    )
+    t_start = time.perf_counter()
+    try:
+        threat_reports = collect_threat_intel_cached(
+            vendors_sig,
+            offline=offline_mode,
+            fallback_offline=fallback_offline,
+            check_attack_surface=check_surface,
+            feeds_file=feeds_file,
+        )
+
+        scorer = VendorRiskScorer(tuned_config, threshold_override=threshold)
+        assessments: list[RiskAssessment] = [
+            scorer.assess(v, threat_reports[v.vendor_id]) for v in vendors
+        ]
+        assessments.sort(key=lambda a: a.composite_score)
+    finally:
+        loading_overlay.empty()
+    elapsed = time.perf_counter() - t_start
+
+    run_sig = (
+        vendors_sig,
+        tuned_config["component_weights"]["questionnaire"],
+        tuned_config["component_weights"]["data_sensitivity"],
+        tuned_config["component_weights"]["threat_intel"],
+        threshold,
+        offline_mode,
+        check_surface,
+        feeds_file,
+    )
+    if st.session_state.get("last_tprm_sig") and st.session_state["last_tprm_sig"] != run_sig:
+        st.toast(f"Scored {len(assessments)} vendors in {elapsed:.2f}s", icon="✅")
+    st.session_state["last_tprm_sig"] = run_sig
+
+    st.caption(
+        f"✅ **Parameters processed** — {len(assessments)} vendors scored in `{elapsed:.2f}s` "
+        f"(Threshold `{threshold:.0f}` · Weights `{w_controls / w_sum:.0%}/{w_sensitivity / w_sum:.0%}/{w_threat / w_sum:.0%}`)"
+    )
 
     # ------------------------------------------------------------------
     # Top-Level Executive KPI Row
