@@ -36,7 +36,7 @@ This engine bridges static governance attestations and live threat intelligence 
 
 Each vendor receives a transparent **Composite Security Score from `0` to `100`** (higher = stronger security posture), calculated from three weighted pillars configured in [config/scoring_weights.json](config/scoring_weights.json):
 
-$$\text{Composite Score} = 0.40 \times \text{Control Posture} + 0.30 \times \text{Data Sensitivity} + 0.30 \times \text{Live Threat \& Surface}$$
+$$\text{Composite Score} = 0.40 \times \text{Control Posture} + 0.30 \times \text{Data Sensitivity} + 0.30 \times \text{Live Threat and Surface}$$
 
 | Pillar | Weight | Plain-English Scoring Logic |
 | :--- | :---: | :--- |
